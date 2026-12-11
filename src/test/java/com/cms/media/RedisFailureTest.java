@@ -46,6 +46,18 @@ class RedisFailureTest {
     }
 
     @Test
+    void corruptCacheFallsBackToDatabase() throws Exception {
+        doThrow(
+                new org.springframework.data.redis.serializer.SerializationException("Invalid cached JSON")).when(cache).get(any());
+        String result = mvc.perform(post("/api/content").with(httpBasic("admin", "admin12345"))
+                        .contentType(MediaType.APPLICATION_JSON).content(article))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        long id = mapper.readTree(result).get("id").asLong();
+        mvc.perform(get("/api/content/" + id)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("Redis outage"));
+    }
+
+    @Test
     void contentRemainsAvailableWhileStatisticsReportUnavailable() throws Exception {
         String result = mvc.perform(post("/api/content").with(httpBasic("admin", "admin12345"))
                         .contentType(MediaType.APPLICATION_JSON).content(article))

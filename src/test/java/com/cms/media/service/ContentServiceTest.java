@@ -22,10 +22,10 @@ class ContentServiceTest {
         when(repository.save(any(Content.class))).thenAnswer(call -> call.getArgument(0));
         ContentRequest request = new ContentRequest(ContentType.ARTICLE, "Java", "Text", "Ivan",
                 LocalDate.of(2026, 11, 24), null, null, null);
-        Content result = service.create(request);
-        assertEquals("Java", result.getTitle());
-        assertEquals("Ivan", result.getAuthor());
-        assertEquals(ContentType.ARTICLE, result.getType());
+        var result = service.create(request);
+        assertEquals("Java", result.title());
+        assertEquals("Ivan", result.author());
+        assertEquals(ContentType.ARTICLE, result.type());
         assertThrows(ResponseStatusException.class, () -> service.create(new ContentRequest(
                 ContentType.ARTICLE, "Java", null, "Ivan", LocalDate.now(), null, null, null)));
         verify(repository, times(1)).save(any());

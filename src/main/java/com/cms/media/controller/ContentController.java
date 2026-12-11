@@ -1,7 +1,7 @@
 package com.cms.media.controller;
 
 import com.cms.media.dto.ContentRequest;
-import com.cms.media.entity.Content;
+import com.cms.media.dto.ContentResponse;
 import com.cms.media.service.ContentService;
 import com.cms.media.service.StatsService;
 
@@ -25,25 +25,25 @@ public class ContentController {
     }
 
     @GetMapping
-    public List<Content> getAll() {
+    public List<ContentResponse> getAll() {
         return service.getAll();
     }
 
     @GetMapping("/{id}")
-    public Content get(@PathVariable Long id) {
+    public ContentResponse get(@PathVariable Long id) {
         return service.get(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @SecurityRequirement(name = "basicAuth")
-    public Content create(@Valid @RequestBody ContentRequest request) {
+    public ContentResponse create(@Valid @RequestBody ContentRequest request) {
         return service.create(request);
     }
 
     @PutMapping("/{id}")
     @SecurityRequirement(name = "basicAuth")
-    public Content update(@PathVariable Long id, @Valid @RequestBody ContentRequest request) {
+    public ContentResponse update(@PathVariable Long id, @Valid @RequestBody ContentRequest request) {
         return service.update(id, request);
     }
 

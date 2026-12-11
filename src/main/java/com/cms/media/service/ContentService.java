@@ -1,6 +1,7 @@
 package com.cms.media.service;
 
 import com.cms.media.dto.ContentRequest;
+import com.cms.media.dto.ContentResponse;
 import com.cms.media.entity.Content;
 import com.cms.media.entity.ContentType;
 import com.cms.media.repository.ContentRepository;
@@ -22,28 +23,32 @@ public class ContentService {
         this.repository = repository;
     }
 
-    public List<Content> getAll() {
-        return repository.findAll();
+    public List<ContentResponse> getAll() {
+        return repository.findAll().stream().map(ContentResponse::from).toList();
     }
 
     @Cacheable(value = "content", key = "#id")
-    public Content get(Long id) {
+    public ContentResponse get(Long id) {
+        return ContentResponse.from(findEntity(id));
+    }
+
+    private Content findEntity(Long id) {
         return repository.findById(id).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Content not found"));
     }
 
-    public Content create(ContentRequest request) {
-        return repository.save(fill(new Content(), request));
+    public ContentResponse create(ContentRequest request) {
+        return ContentResponse.from(repository.save(fill(new Content(), request)));
     }
 
     @CacheEvict(value = "content", key = "#id")
-    public Content update(Long id, ContentRequest request) {
-        return repository.save(fill(get(id), request));
+    public ContentResponse update(Long id, ContentRequest request) {
+        return ContentResponse.from(repository.save(fill(findEntity(id), request)));
     }
 
     @CacheEvict(value = "content", key = "#id")
     public void delete(Long id) {
-        repository.delete(get(id));
+        repository.delete(findEntity(id));
     }
 
     private Content fill(Content content, ContentRequest request) {
