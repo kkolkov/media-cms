@@ -10,6 +10,8 @@ import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import java.net.URI;
 import java.util.ArrayList;
@@ -19,8 +21,11 @@ import java.util.List;
 public class ContentService {
     private final ContentRepository repository;
 
-    public ContentService(ContentRepository repository) {
+    private final ApplicationEventPublisher events;
+
+    public ContentService(ContentRepository repository, ApplicationEventPublisher events) {
         this.repository = repository;
+        this.events = events;
     }
 
     public List<ContentResponse> getAll() {
@@ -46,9 +51,10 @@ public class ContentService {
         return ContentResponse.from(repository.save(fill(findEntity(id), request)));
     }
 
-    @CacheEvict(value = "content", key = "#id")
+    @Transactional
     public void delete(Long id) {
         repository.delete(findEntity(id));
+        events.publishEvent(new ContentDeleted(id));
     }
 
     private Content fill(Content content, ContentRequest request) {

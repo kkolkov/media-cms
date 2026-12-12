@@ -15,7 +15,7 @@ import static org.mockito.Mockito.*;
 
 class ContentServiceTest {
     ContentRepository repository = mock(ContentRepository.class);
-    ContentService service = new ContentService(repository);
+    ContentService service = new ContentService(repository, mock(org.springframework.context.ApplicationEventPublisher.class));
 
     @Test
     void createsArticleAndRejectsIncompleteArticle() {

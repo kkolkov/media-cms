@@ -52,7 +52,6 @@ public class ContentController {
     @SecurityRequirement(name = "basicAuth")
     public void delete(@PathVariable Long id) {
         service.delete(id);
-        stats.delete(id);
     }
 
     @PostMapping("/{id}/views")
